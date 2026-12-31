@@ -27,11 +27,14 @@ jobs:
 
       - name: Verify project min-release-age declaration
         run: |
-          node -e "const fs = require('node:fs'); const content = fs.readFileSync('.npmrc', 'utf8'); if (!/^min-release-age=30\\s*$/m.test(content)) { console.error('.npmrc must contain min-release-age=30'); process.exit(1); }"
+          node -e "const fs = require('node:fs'); const content = fs.readFileSync('.npmrc', 'utf8'); if (!/^min-release-age=7\\s*$/m.test(content)) { console.error('.npmrc must contain min-release-age=7'); process.exit(1); }"
 
       - name: Verify npm min-release-age policy is active
         run: |
-          node -e "const { execSync } = require('node:child_process'); const before = execSync('npm config get before', { encoding: 'utf8' }).trim(); if (!before || before === 'null') { console.error('npm min-release-age policy is not active (before is null)'); process.exit(1); }"
+          node -e "const { execSync } = require('node:child_process'); const age = execSync('npm config get min-release-age', { encoding: 'utf8' }).trim(); if (age !== '7') { console.error('npm min-release-age must be 7'); process.exit(1); }"
+
+      - name: Test release-age policy checks
+        run: node --test test/ci.test.js
 
       - name: Install dependencies
         run: npm ci
